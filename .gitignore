@@ -1,11 +1,11 @@
 __pycache__/
 *.pyc
-.pytest_cache/
-*.xlsx
-~$*
 .venv/
 .env
-04-compressor-pdf/exemplo/
-*_comprimido.pdf
-.cache_ia/
-02-painel-campanhas/.config/
+~$*
+# dados gerados pelos scripts gerar_dados_exemplo.py e saídas
+*/dados_exemplo/
+# ícone do Conversor Padre (coloque o seu)
+*.ico
+build/
+dist/

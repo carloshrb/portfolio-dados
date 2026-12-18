@@ -1,15 +1,15 @@
 # Portfólio de Dados e Automação
 
-Projetos em Python que recriam problemas reais que resolvi no trabalho, em uma distribuidora (vendas, trade marketing e logística). Todos usam **dados fictícios** gerados pelos próprios scripts. Nenhum dado, nome de empresa ou regra interna foi reaproveitado.
+Códigos em Python que eu uso no trabalho numa distribuidora (vendas, trade marketing e logística), em **versão de portfólio**: a lógica, as regras e a estrutura são as originais. Mudaram só nomes de empresas, indústrias, pessoas e equipes (fictícios), caminhos de pasta e credenciais. Cada projeto tem um gerador de **dados fictícios** no mesmo formato das bases reais, para tudo rodar fora da empresa. Os robôs que entravam em portais de terceiros ficaram de fora.
 
-| Projeto | Problema | Técnicas |
+| Projeto | Para que serve | Técnicas |
 |---|---|---|
-| [01 · Conciliação de cadastros](01-conciliacao-cadastros/) | Manter o cadastro de vendedores igual entre o sistema interno e o portal de um parceiro | Cruzamento de bases, limpeza de texto, similaridade de nomes |
-| [02 · Painel de campanhas](02-painel-campanhas/) | Acompanhar metas, ritmo e premiação de campanhas de vendas | Streamlit, projeção por dias úteis, leitura de regras com IA (Gemini) |
-| [03 · Rastreio de displays](03-rastreio-pendencias/) | Encontrar displays faturados que ainda não têm foto de instalação | De-para automático entre nomes de produto, siglas, cruzamento por cliente |
-| [04 · Compressor de PDF](04-compressor-pdf/) | Fazer arquivos grandes caberem no limite de anexo do e-mail (20 MB), sem pagar ferramenta | Busca binária, PyMuPDF, processamento de imagens |
+| [01 · Conciliação de cadastros](01-conciliacao-cadastros/) | Manter a hierarquia de vendedores igual entre a distribuidora e os portais das indústrias, e gerar o arquivo de importação | pandas, similaridade de nomes, regras de hierarquia, Excel |
+| [02 · Portal de Campanhas](02-portal-campanhas/) | Acompanhar todas as campanhas de incentivo num lugar só: KPIs, insights, e-mails, PDF/PPT e fechamento | Streamlit, pandas, dias úteis e projeção, IA (Gemini) para ler regras, fpdf2, python-pptx |
+| [03 · Rastreio de displays](03-rastreio-displays/) | Apontar displays faturados que ainda não têm foto de instalação no ponto de venda | de-para automático com siglas, regras de desempate, Excel formatado |
+| [04 · Conversor Padre](04-conversor-padre/) | Converter e comprimir arquivos até caberem no limite de 20 MB do e-mail | busca binária, PyMuPDF, Tkinter, PyInstaller |
 
-![Painel de campanhas](02-painel-campanhas/imagens/todas.png)
+![Portal de Campanhas](02-portal-campanhas/imagens/todas_campanhas.png)
 
 ## Como rodar
 
@@ -19,18 +19,11 @@ cd portfolio-dados
 pip install -r requirements.txt
 ```
 
-Cada pasta tem um README com o problema, a solução e os comandos. Em geral:
-
-```bash
-cd 01-conciliacao-cadastros
-python gerar_dados_exemplo.py   # cria os dados fictícios
-python conciliacao.py           # roda a análise
-pytest                          # roda os testes
-```
+Em cada pasta: `python gerar_dados_exemplo.py` e depois o script principal, como descrito no README do projeto. Algumas funções usam o Windows (Outlook, Office, fechar planilhas abertas no Excel); fora dele, o resto funciona normalmente.
 
 ## Ferramentas
 
-Python · pandas · Streamlit · Gemini API · PyMuPDF · Pillow · openpyxl · pytest
+Python · pandas · Streamlit · Gemini API · openpyxl · xlsxwriter · fpdf2 · python-pptx · PyMuPDF · Pillow · Tkinter
 
 ## Contato
 

@@ -1,65 +1,59 @@
-# Conciliação de cadastros entre bases
+# Conciliação de cadastros com portais de indústrias
 
-Compara três bases de vendedores e diz exatamente o que precisa mudar no portal de um parceiro: quem adicionar, quem remover, quem teve o nome trocado e o que é só diferença de digitação.
+Dois scripts que conferem, uma vez por mês, se o cadastro de vendedores no portal de cada indústria parceira está igual ao da distribuidora, e geram o que precisa ser feito no portal: quem adicionar, quem remover, quem trocou de nome e o arquivo pronto para importar.
 
-> Projeto recriado do zero com **dados fictícios**, a partir de um problema real que resolvi no trabalho. Nenhum dado, nome de empresa ou regra interna foi reaproveitado.
+> **Versão de portfólio do código que uso no trabalho.** A lógica, as regras e a estrutura são as originais. Mudaram só os nomes de empresas, de pessoas e de equipes (fictícios), os caminhos de pasta e os dados de entrada, que são gerados por `gerar_dados_exemplo.py`. Senhas, CPFs e CNPJs reais foram retirados, e o robô que baixava o relatório do portal ficou de fora.
 
-## O problema
+## Por que existe
 
-Uma distribuidora mantém o cadastro dos vendedores no sistema interno, mas também precisa manter o mesmo cadastro no portal de cada indústria parceira. Com entradas, saídas e trocas de equipe todo mês, os dois ficam diferentes. Conferir isso à mão é demorado e fácil de errar, porque o mesmo nome aparece escrito de jeitos diferentes:
+Antes era tudo manual: pegar a base da distribuidora, pedir a base da indústria (quando ela tinha) ou abrir o portal e conferir **nome por nome**. Demorava, e o erro mais comum era deixar alguém passar. Hoje eu deixo rodando, vou beber água e, quando volto, só preciso enviar.
 
-| No sistema interno | No portal do parceiro | É a mesma pessoa? |
-|---|---|---|
-| MARIANA SANTOS TEIXEIRA | MARIANA S. TEIXEIRA | Sim (abreviação) |
-| HUGO MARTINS FERREIRA | SUP 101 HUGO MARTINS FERREIRA | Sim (prefixo do sistema) |
-| LUCAS MARTINS FERREIRA | LUCAS MARTINS FERRIERA | Sim (erro de digitação) |
-| DIEGO ALMEIDA NUNES | CARLA PEREIRA ALMEIDA | Não (código reaproveitado) |
+## `conciliacao_industria_a.py`: hierarquia da Industria A
 
-## O que o script faz
+Confere a hierarquia de vendedores entre o BI, o Banco de Vendedores e o cadastro no portal da indústria.
 
-1. **Lê três bases:** metas do mês (quem está ativo e a hierarquia), cadastro interno e cadastro no parceiro.
-2. **Define quem está ativo:** vendedor com meta maior que zero, mais o supervisor e o gerente dele. Códigos de sistema que não são pessoas ficam numa lista de exclusão.
-3. **Cruza pelo código** e separa:
-   - **Adicionar no parceiro:** ativo na empresa e ausente no portal.
-   - **Remover do parceiro:** está no portal, mas não tem meta no mês.
-   - **Erros de integração:** tem meta, mas não existe no cadastro interno. Esse vai para correção do nosso lado e não é removido do parceiro.
-4. **Compara os nomes** quando o código bate e o nome não:
-   - remove prefixos operacionais (`SUP 101`, `VAGO` etc.) e acentos;
-   - calcula a similaridade de duas formas, letra a letra (`difflib`) e palavra a palavra aceitando abreviações, e fica com a maior;
-   - abaixo do limiar (padrão 80%): **Alterar nome**. Acima: **Conferir (mesmo nome)**, para validação rápida.
-5. **Gera um Excel** com uma aba por ação e um resumo.
+- **Pasta base:** `dados_exemplo/industria_a`, com as subpastas `BI`, `Banco de Vendedores` e `Site Industria A`. Também aceita outra pasta como argumento.
+- **Lê qualquer relatório exportado:** procura sozinho a linha de cabeçalho nas 15 primeiras linhas, porque os sistemas exportam com títulos antes da tabela.
+- **Quem vale:** só vendedores com **meta > 0** no BI, mais os supervisores e gerentes deles.
+- **Regras:**
+  - lista de códigos ignorados (blacklist), para códigos de sistema que não são pessoas;
+  - limpeza de prefixos operacionais antes de comparar nomes (`SUP`, `GER`, `VAGO`, códigos como `ACAP.A01`);
+  - comparação de nomes por similaridade (`difflib`), com limiar de 80%.
+- **Gera** `Att Industria A (<mês>).xlsx` com as abas:
+  - *Adicionar no site Industria A*, já com CPF, e-mail, gerência e supervisão para preencher o cadastro;
+  - *Remover do site Industria A*;
+  - *Alteração de nome*, quando o código é o mesmo mas a pessoa é outra;
+  - *Validação – Falsos Positivos*, quando o nome muda só por prefixo ou digitação (similaridade ≥ 80%) e não precisa alterar;
+  - *Erros de Integração*, para quem tem meta no BI mas não existe no Banco de Vendedores.
 
-## Resultado com os dados de exemplo
+## `hierarquia_industria_b.py`: hierarquia da Industria B
 
-```
-                 Ação  Quantidade
-Adicionar no parceiro           3
-  Remover do parceiro           4
-         Alterar nome           3
-Conferir (mesmo nome)          13
-  Erros de integração           1
-```
+Monta a hierarquia completa no **layout de importação** do portal da indústria, separada por região, e compara com quem já está cadastrado.
 
-Das 16 diferenças de nome, só 3 eram trocas de verdade. Sem a etapa de similaridade, as outras 13 virariam alterações desnecessárias no portal.
+- **Entradas:** BI (abas *Planilha com todos* e *Plan1*), relatório de promotores e o relatório de usuários exportado do portal.
+- **Regras de negócio:**
+  - só vendedores com meta > 0;
+  - gerência do BI → aba de saída (`MAPA_GERENCIA`); em algumas abas só entram equipes específicas e outras são sempre excluídas;
+  - cada pessoa entra com o **CPF do superior**: vendedor → supervisor → gerente → gerente nacional; promotor → coordenador de merchandising;
+  - promotores separados pelo prefixo entre parênteses no nome (`(DIST ALIM) FULANO`), e prefixos desconhecidos são ignorados;
+  - CPFs em qualquer formato são padronizados para `000.000.000-00`;
+  - se o mesmo CPF aparece duas vezes no portal, vale o cadastro **Ativo**.
+- **Gera:**
+  - `Atualizacao_hierarquia_Industria_B (<mês>).xlsx`, com uma aba por região, *Inconsistências* (CPF vazio, código repetido, supervisor ausente, CPF em duas regiões…), *Cadastro Site* (quem cadastrar, reativar, aprovar ou corrigir o perfil), *Resumo* e *Fontes*;
+  - a pasta `Para subir (<mês>)`, com **um arquivo por região já no layout de importação**.
+- **Cuidados de uso:** fecha no Excel só as planilhas da pasta do projeto antes de rodar e, se o arquivo de saída estiver aberto, salva uma cópia com a hora no nome.
 
 ## Como rodar
 
 ```bash
-pip install pandas openpyxl
-python gerar_dados_exemplo.py      # cria dados_exemplo/ com bases fictícias
-python conciliacao.py              # gera conciliacao_resultado.xlsx
-python conciliacao.py --limiar 0.85 --pasta outra_pasta --saida resultado.xlsx
-pytest                             # testes das regras de limpeza e similaridade
+pip install pandas openpyxl xlsxwriter
+python gerar_dados_exemplo.py        # cria dados_exemplo/ no formato das bases reais
+python conciliacao_industria_a.py
+python hierarquia_industria_b.py
 ```
 
-**Entrada** (CSV separado por `;`, em `dados_exemplo/`):
-
-- `metas.csv`: `cod_vendedor`, `cod_supervisor`, `cod_gerente`, `meta_valor`
-- `cadastro_vendedores.csv`: `codigo`, `nome`, `cargo`, `equipe`, `email`
-- `sistema_parceiro.csv`: `cod_parceiro`, `colaborador`
-
-**Saída:** `conciliacao_resultado.xlsx`, com as abas Resumo, Adicionar no parceiro, Remover do parceiro, Alterar nome, Conferir (mesmo nome) e Erros de integração.
+Os CPFs gerados têm **dígito verificador inválido de propósito**, para nunca coincidirem com um CPF real.
 
 ## Ferramentas
 
-Python, pandas, difflib (similaridade de textos), openpyxl e pytest.
+Python, pandas, difflib, regex, openpyxl e xlsxwriter. No Windows, também usa pywin32 para fechar planilhas abertas.
