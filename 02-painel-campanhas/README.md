@@ -23,6 +23,7 @@ Uma distribuidora roda várias campanhas de incentivo por mês, cada uma com met
 - **Todas as campanhas de uma vez:** cards com quantas estão batidas, no ritmo, em atenção ou fora do ritmo, e um panorama ordenado da mais atrasada para a mais adiantada. Clicando no nome, abre a campanha.
 - **Página de cada campanha:** cabeçalho com etiquetas de situação, vigência e regra; cartão de progresso com o marcador de onde a campanha deveria estar hoje; tabela de resultados na cor da marca, com linha de TOTAL.
 - **Filtros em cascata:** gerência, equipe e vendedor. O texto muda para a visão Trade, da gerência, da equipe ou individual.
+- **Exportação em PDF e PowerPoint** por gerência, e **tela de configuração** das campanhas (detalhes abaixo).
 - **Card para e-mail e WhatsApp:** copia a tabela formatada para colar no e-mail ou gera uma imagem para o WhatsApp.
 - **Indicadores:** meta, realizado, % de atingimento, projeção no ritmo atual e prêmio acumulado.
 - **Ritmo por dias úteis:** conta só dias úteis da campanha, descontando feriados nacionais fixos e móveis (Carnaval, Sexta-feira Santa e Corpus Christi, calculados a partir da data da Páscoa). Considera as vendas até o dia anterior.
@@ -51,6 +52,17 @@ Cada campanha chega com uma arte, que é a imagem do regulamento. Em vez de algu
 
 O painel mostra quantos tokens cada leitura gastou, a partir do `usageMetadata` que a própria API devolve.
 
+**Estimativa por leitura** (pela regra da documentação do Gemini; o número real aparece no painel depois da primeira leitura):
+
+| Parte | Como se calcula | Tokens (aprox.) |
+|---|---|---|
+| Imagem da arte (1200 × 800 px) | Imagens acima de 384 px viram blocos de 768 × 768, cada um com 258 tokens: 2 × 2 blocos | ~1.030 |
+| Texto do prompt | ~930 caracteres | ~270 |
+| Resposta em JSON | ~500 caracteres | ~150 |
+| **Total** | **uma vez por arte, depois sai do cache** | **~1.450** |
+
+Com 20 campanhas novas por mês, por exemplo, seriam cerca de 30 mil tokens no mês inteiro. Há relatos de que a contagem real das imagens pode ficar acima da regra da documentação, então vale conferir o número que o painel mostra.
+
 **Segurança da resposta:** nada da IA entra sem validação. `normalizar()` converte "R$ 250,00" em 250.0, corrige faixas que vêm como fração (0.8 → 80%), troca valores desconhecidos por padrões seguros e limita o tamanho dos textos. Os testes simulam a API, sem gastar tokens.
 
 **Para ativar** (opcional; sem a chave o painel funciona normalmente com as faixas do arquivo):
@@ -62,10 +74,22 @@ export GEMINI_MODEL="nome-do-modelo"     # opcional; sem isso, usa o primeiro mo
 streamlit run app.py
 ```
 
+## Configuração das campanhas (⚙️)
+
+![Configuração](imagens/configuracao.png)
+
+Tela para ajustar cada campanha sem editar planilha nem código: vigência, unidade, cor da marca, **gerências participantes** (quem fica de fora não entra na tabela, no TOTAL, nos insights nem no fechamento) e **faixas de premiação**. Na aba **📅 Calendário geral**, cadastram-se os dias sem expediente (feriados locais, inventário), e o ritmo de todas as campanhas é recalculado. Os ajustes ficam em `.config/campanhas.json` e têm prioridade sobre o arquivo da campanha. A etiqueta do cabeçalho mostra de onde veio a regra: *do arquivo*, *ajustada na ⚙️* ou *lida pela IA ✓ confirmada*.
+
+## Exportação em PDF e PowerPoint
+
+Foi daqui que o projeto nasceu. A apresentação para as gerências era montada à mão, juntando várias campanhas de planilhas diferentes, e isso tomava muito tempo. No botão **📤 Exportar PDF / PPT**, escolhem-se a gerência e as campanhas, e o caderno sai pronto: uma capa e um slide por campanha, na cor da marca, com indicadores, insights e a tabela dos vendedores daquela gerência. Tabelas longas continuam no slide seguinte.
+
 ## Organização do código
 
 | Arquivo | Papel |
 |---|---|
+| `configuracao.py` | Leitura e gravação dos ajustes da tela ⚙️ e do calendário de dias sem expediente |
+| `exportar.py` | Geração do caderno em PDF (fpdf2) e PowerPoint (python-pptx) |
 | `ia_mecanica.py` | Leitura da arte pela IA: preparo da imagem, chamada à API REST do Gemini, validação e cache |
 | `metricas.py` | Todas as regras de cálculo, em funções puras e testáveis (calendário, faixas, projeção, alertas, insights) |
 | `app.py` | Só a interface em Streamlit |
@@ -76,7 +100,7 @@ streamlit run app.py
 ## Como rodar
 
 ```bash
-pip install pandas openpyxl streamlit requests pillow
+pip install pandas openpyxl streamlit requests pillow fpdf2 python-pptx
 python gerar_dados_exemplo.py
 streamlit run app.py          # abre em http://localhost:8501
 pytest
@@ -89,4 +113,4 @@ pytest
 
 ## Ferramentas
 
-Python, pandas, Streamlit, API do Gemini (REST), Pillow, openpyxl e pytest.
+Python, pandas, Streamlit, API do Gemini (REST), fpdf2, python-pptx, Pillow, openpyxl e pytest.

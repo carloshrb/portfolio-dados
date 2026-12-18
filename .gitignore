@@ -8,3 +8,4 @@ __pycache__/
 04-compressor-pdf/exemplo/
 *_comprimido.pdf
 .cache_ia/
+02-painel-campanhas/.config/

@@ -38,8 +38,9 @@ def feriados_nacionais(ano: int) -> set[date]:
     return {date(ano, m, d) for m, d in fixos} | set(moveis)
 
 
-def dias_uteis(inicio: date, fim: date) -> list[date]:
-    feriados = set()
+def dias_uteis(inicio: date, fim: date, extras: set[date] | None = None) -> list[date]:
+    """Dias de semana que não são feriado nacional nem um dia sem expediente cadastrado (extras)."""
+    feriados = set(extras or ())
     for ano in range(inicio.year, fim.year + 1):
         feriados |= feriados_nacionais(ano)
     dias, d = [], inicio
@@ -50,9 +51,10 @@ def dias_uteis(inicio: date, fim: date) -> list[date]:
     return dias
 
 
-def ritmo(inicio: date, fim: date, referencia: date, ate_ontem: bool = True) -> tuple[int, int]:
+def ritmo(inicio: date, fim: date, referencia: date, ate_ontem: bool = True,
+          extras: set[date] | None = None) -> tuple[int, int]:
     """(dias úteis da campanha, dias úteis decorridos). As vendas costumam fechar até ontem."""
-    uteis = dias_uteis(inicio, fim)
+    uteis = dias_uteis(inicio, fim, extras)
     limite = referencia - timedelta(days=1) if ate_ontem else referencia
     return len(uteis), sum(1 for d in uteis if d <= limite)
 
