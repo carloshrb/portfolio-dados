@@ -9,6 +9,8 @@ Códigos em Python que eu uso no trabalho numa distribuidora (vendas, trade mark
 | [03 · Rastreio de displays](03-rastreio-displays/) | Apontar displays faturados que ainda não têm foto de instalação no ponto de venda | de-para automático com siglas, regras de desempate, Excel formatado |
 | [04 · Conversor Padre](04-conversor-padre/) | Converter e comprimir arquivos até caberem no limite de 20 MB do e-mail | busca binária, PyMuPDF, Tkinter, PyInstaller |
 
+**▶️ Demo ao vivo do Portal de Campanhas:** https://henrique-rosa-campanhas.streamlit.app/ (dados fictícios, sem instalar nada)
+
 ![Portal de Campanhas](02-portal-campanhas/imagens/todas_campanhas.png)
 
 ## Como rodar

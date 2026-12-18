@@ -6,6 +6,8 @@ Aplicação web em Streamlit que reúne **todas as campanhas de incentivo** da d
 >
 > O projeto foi idealizado por mim, e todas as decisões de funcionamento são minhas; boa parte do código foi escrita com apoio de IA.
 
+**▶️ Demo ao vivo:** https://henrique-rosa-campanhas.streamlit.app/
+
 ![Todas as campanhas](imagens/todas_campanhas.png)
 
 ## Por que existe
