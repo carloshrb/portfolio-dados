@@ -34,4 +34,4 @@ Python · pandas · Streamlit · PyMuPDF · Pillow · openpyxl · pytest
 
 ## Contato
 
-Carlos Henrique · [LinkedIn]([LINK DO LINKEDIN?])
+Henrique Rosa Belo · [LinkedIn](https://www.linkedin.com/in/henrique-rosa-9b3823165)
