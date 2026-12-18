@@ -50,7 +50,7 @@ Montar a apresentação para cada gerência tomava horas: eram várias campanhas
 - **Na ⚙️:** lê a arte da mecânica e sugere a regra e os parâmetros. A sugestão aparece marcada como *sugestão da IA, não confirmada* até alguém salvar.
 - **No e-mail de gerentes e supervisores (opcional):** a IA só **redige** os insights a partir dos fatos já calculados. Se a resposta trouxer um número que não está nesses fatos, ela é descartada e vai o texto padrão.
 - **Gemini pela API REST**, com fila de modelos (se um falha ou está sem cota, tenta o próximo). Também aceita OpenAI ou Claude.
-- **Gasta pouco:** cada arte é lida uma vez (cache por hash da imagem), o texto de e-mail com os mesmos dados reaproveita a resposta anterior, as imagens são reduzidas antes do envio e o portal guarda os tokens usados em cada chamada. Roda na cota gratuita do Gemini.
+- **Gasta pouco:** cada arte é lida uma vez (cache por hash da imagem), o texto de e-mail com os mesmos dados reaproveita a resposta anterior, as imagens são reduzidas antes do envio e o portal guarda os tokens usados em cada chamada. No uso real, cada leitura de mecânica gasta cerca de 3.900 tokens. Roda na cota gratuita do Gemini.
 - **Os números do painel nunca vêm da IA:** insights, projeções e prêmios são calculados com pandas.
 - Também há um modo que salva o prompt para responder com o Claude manualmente, sem gastar API.
 
