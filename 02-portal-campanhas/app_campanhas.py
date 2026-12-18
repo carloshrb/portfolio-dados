@@ -48,7 +48,7 @@ CAMINHO_BANCO = os.environ.get("PORTAL_BANCO_VENDEDORES",
 
 # Demonstração online (ex.: Streamlit Community Cloud): se as planilhas de exemplo ainda não existem,
 # gera na primeira execução. Fora da demonstração, com pastas próprias, nada é gerado.
-_VERSAO_DADOS_DEMO = "2"  # suba este número quando o gerador mudar, para a demo recriar as planilhas
+_VERSAO_DADOS_DEMO = "3"  # suba este número quando o gerador mudar, para a demo recriar as planilhas
 _MARCA_DEMO = os.path.join(_PASTA_APP, "dados_exemplo", ".versao")
 if "PORTAL_PASTA_CAMPANHAS" not in os.environ:
     try:
@@ -96,7 +96,8 @@ CATEGORIAS_GESTAO = {
 # Regras unificadas de Memória no %APPDATA%
 PASTA_APPDATA = os.path.join(
     os.environ.get("APPDATA", os.path.expanduser("~")),
-    "PortalCampanhasTrade",
+    # Na demonstração, cada versão dos dados de exemplo tem configurações e caches próprios
+    "PortalCampanhasTrade" if "PORTAL_PASTA_CAMPANHAS" in os.environ else f"PortalCampanhasTrade_demo_v{_VERSAO_DADOS_DEMO}",
 )
 ARQUIVO_PREFERENCIAS = os.path.join(PASTA_APPDATA, "preferencias_trade.json")
 LIMIAR_SUGESTAO = 3          # 3x -> passa a figurar nas sugestões recomendadas
@@ -106,11 +107,11 @@ LIMIAR_AUTOPREENCHIMENTO = 4 # >= 4x -> autopreenche no ciclo atual
 # MATRIZ DE PRÉ-DEFINIÇÃO: GERÊNCIAS POR INDÚSTRIA (FÁCIL MANUTENÇÃO)
 # ==============================================================================
 GERENCIAS_POR_INDUSTRIA = {
-    "GER CAMPOS": ["Industria A", "Industria B", "Industria C", "Industria D"],
-    "GER NITEROI": ["Industria A", "Industria B", "Industria C", "Industria E", "Industria F"],
-    "GER VOLTA REDONDA": ["Industria A", "Industria B", "Industria D", "Industria E"],
-    "GER CABO FRIO": ["Industria A", "Industria C", "Industria D", "Industria F"],
-    "GER FARMA PETROPOLIS": ["Industria G"],
+    "GER MANAUS": ["Industria A", "Industria B", "Industria C", "Industria D"],
+    "GER SAO PAULO": ["Industria A", "Industria B", "Industria C", "Industria E", "Industria F"],
+    "GER RECIFE": ["Industria A", "Industria B", "Industria D", "Industria E"],
+    "GER PORTO ALEGRE": ["Industria A", "Industria C", "Industria D", "Industria F"],
+    "GER FARMA BRASILIA": ["Industria G"],
     "GER DIGITAL": ["Industria A", "Industria G"],
 }
 
@@ -2405,7 +2406,7 @@ def _calcular_fatos_trade(pac, data_ref=None, regras=None, col_meta_forcada=None
     nomeaveis = com_meta[~com_meta["_vago"]]
 
     def por_gerencia(mascara):
-        """'GER NITEROI 3 · GER VOLTA REDONDA 14' a partir de uma máscara de vendedores com meta."""
+        """'GER SAO PAULO 3 · GER RECIFE 14' a partir de uma máscara de vendedores com meta."""
         cont = com_meta[mascara].groupby("_ger").size().sort_values(ascending=False)
         return " · ".join(f"{html.escape(str(g))} {int(n)}" for g, n in cont.items() if n > 0)
 
@@ -3717,7 +3718,7 @@ EXEMPLO_ESTILO_IA = """EXEMPLO DE ESTILO (dados fictícios: NÃO copie nomes nem
 ### Prioridades da semana
 1. **Gatilho Distribuidora em risco na Campanha X:** a Distribuidora está em 43% do gatilho e, no ritmo atual, fecha em 76%; sem ele ninguém recebe, mesmo quem já bateu a meta individual. **Ação:** levar o número do gatilho para a reunião com os supervisores hoje e puxar volume nas equipes que mais faltam.
 2. **Total acima da meta, mas só 1 de 23 bateu:** a Campanha Y paga por vendedor e o resultado depende de um único vendedor (95% do realizado). **Ação:** cobrar os 3 vendedores que estão entre 80% e 99%, que precisam de pouco para bater.
-3. **SAO GONCALO concentra o que falta:** a equipe responde por 41% de tudo o que falta e precisa de 120 un por dia útil, mas faz 60. **Ação:** revisar com o supervisor a carteira dos vendedores sem venda ainda esta semana."""
+3. **SANTOS concentra o que falta:** a equipe responde por 41% de tudo o que falta e precisa de 120 un por dia útil, mas faz 60. **Ação:** revisar com o supervisor a carteira dos vendedores sem venda ainda esta semana."""
 
 
 # ------------------------------------------------------------------------------
@@ -10600,9 +10601,9 @@ FECH_EMPRESA = "DISTRIBUIDORA EXEMPLO LTDA"
 FECH_ASSINATURA_PADRAO = "Responsável Financeiro"
 FECH_DEPARTAMENTO = "DST"
 FECH_PREMIO_MINIMO = 10.0  # opção "Só prêmios a partir de R$ 10,00" (marcada por padrão)
-FECH_GERENCIAS_QUADRO = ["VENDAS ASSISTENCIA", "GER CABO FRIO", "GER CAMPOS", "GER MACAE", "GER NITEROI",
-                         "GER VOLTA REDONDA", "GER RESENDE", "GER FARMA PETROPOLIS", "GER DIGITAL", "MERCHANDISING",
-                         "GER PET ARARUAMA", "GER PET SAO GONCALO", "GER PET BARRA MANSA"]  # mesma lista dos fechamentos de novembro
+FECH_GERENCIAS_QUADRO = ["VENDAS ASSISTENCIA", "GER PORTO ALEGRE", "GER MANAUS", "GER CURITIBA", "GER SAO PAULO",
+                         "GER RECIFE", "GER FORTALEZA", "GER FARMA BRASILIA", "GER DIGITAL", "MERCHANDISING",
+                         "GER PET FLORIANOPOLIS", "GER PET SALVADOR", "GER PET BELO HORIZONTE"]  # mesma lista dos fechamentos de novembro
 FECH_LINHAS_PAGINA = 60  # linhas por página A4 a 72% (margem de segurança: cabem ~67)
 _FECH_NF_RS = '"R$"\\ #,##0.00;[Red]\\-"R$"\\ #,##0.00'
 _FECH_NF_CONT = '_-"R$"\\ * #,##0.00_-;\\-"R$"\\ * #,##0.00_-;_-"R$"\\ * "-"??_-;_-@_-'

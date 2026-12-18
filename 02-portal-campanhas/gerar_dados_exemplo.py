@@ -31,10 +31,10 @@ NOMES = ["ANA", "BRUNO", "CARLA", "DIEGO", "EDUARDA", "FELIPE", "GABRIELA", "HUG
          "KARINA", "LUCAS", "MARIANA", "NATAN", "OLIVIA", "PEDRO", "RAFAELA", "SAMUEL", "TATIANE", "VITOR"]
 SOBRENOMES = ["ALMEIDA", "BARBOSA", "CARDOSO", "DIAS", "FERREIRA", "GOMES", "LIMA", "MARTINS", "NUNES",
               "OLIVEIRA", "PEREIRA", "RIBEIRO", "SANTOS", "SOUZA", "TEIXEIRA", "VIEIRA"]
-GERENCIAS = {"GER NITEROI": ("NITE", ["ICARAI", "SAO GONCALO"]),
-             "GER VOLTA REDONDA": ("VRED", ["BARRA MANSA", "RESENDE"]),
-             "GER CABO FRIO": ("CFRI", ["ARRAIAL DO CABO"]),
-             "GER CAMPOS": ("CAMP", ["MACAE"])}
+GERENCIAS = {"GER SAO PAULO": ("SAOP", ["CAMPINAS", "SANTOS"]),
+             "GER RECIFE": ("RECI", ["OLINDA", "CARUARU"]),
+             "GER PORTO ALEGRE": ("POAL", ["GRAMADO"]),
+             "GER MANAUS": ("MANA", ["PARINTINS"])}
 
 # Campanhas: colunas próprias, faixas da arte, gatilho coletivo e ritmo (quão bem estão indo)
 CAMPANHAS = [
