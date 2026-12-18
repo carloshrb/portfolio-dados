@@ -28,23 +28,55 @@ Uma distribuidora roda várias campanhas de incentivo por mês, cada uma com met
 - **Ritmo por dias úteis:** conta só dias úteis da campanha, descontando feriados nacionais fixos e móveis (Carnaval, Sexta-feira Santa e Corpus Christi, calculados a partir da data da Páscoa). Considera as vendas até o dia anterior.
   - Projeção = realizado ÷ dias decorridos × dias totais.
   - Também mostra quanto é preciso vender por dia útil restante para bater a meta.
+- **Leitura da mecânica por IA (opcional):** o Gemini lê a arte da campanha e sugere as faixas de premiação (detalhes abaixo).
 - **Insights em texto, calculados sem IA:** quantos vendedores já estão em faixa de prêmio, quem está a menos de 10% de subir de faixa e as gerências melhor e pior colocadas.
 - **Alertas de conferência:** vendedor sem meta, posição *VAGO* com venda, realizado acima de 3x a meta (provável erro de base) e código de vendedor repetido.
 - **Fechamento para o financeiro:** Excel com quem tem prêmio a receber e um resumo por gerência.
+
+## Leitura da mecânica com IA (Gemini)
+
+Cada campanha chega com uma arte, que é a imagem do regulamento. Em vez de alguém digitar as faixas de premiação, o painel manda a arte para o Gemini e recebe as regras em JSON: faixas, critérios, período e um grau de confiança. O resultado aparece como **sugestão**. As faixas só passam a valer quando a pessoa clica em **"Usar estas faixas"**, e a etiqueta do cabeçalho muda para *Regra: lida pela IA ✓ confirmada*.
+
+![Leitura da mecânica](imagens/mecanica_ia.png)
+
+**Por que gasta poucos tokens e roda na cota gratuita:**
+
+| Decisão | Efeito |
+|---|---|
+| Cache por hash da imagem + versão do prompt | Cada arte é lida **uma vez**. Abrir a campanha de novo não chama a API. |
+| Imagem reduzida para no máximo 1600 px, em JPEG 85, antes do envio | Menos tokens de entrada por imagem. |
+| Resposta em JSON com campos e tamanhos definidos, `maxOutputTokens` = 1024 | Saída curta e previsível. |
+| Modelo da família *flash-lite* e temperatura 0,2 | O modelo mais leve, com respostas estáveis. |
+| A IA só lê a regra | Insights, projeções e prêmios são calculados com pandas, sem IA. |
+
+O painel mostra quantos tokens cada leitura gastou, a partir do `usageMetadata` que a própria API devolve.
+
+**Segurança da resposta:** nada da IA entra sem validação. `normalizar()` converte "R$ 250,00" em 250.0, corrige faixas que vêm como fração (0.8 → 80%), troca valores desconhecidos por padrões seguros e limita o tamanho dos textos. Os testes simulam a API, sem gastar tokens.
+
+**Para ativar** (opcional; sem a chave o painel funciona normalmente com as faixas do arquivo):
+
+```bash
+# chave gratuita em https://aistudio.google.com/apikey
+export GEMINI_API_KEY="sua-chave"        # Windows (PowerShell): $env:GEMINI_API_KEY="sua-chave"
+export GEMINI_MODEL="nome-do-modelo"     # opcional; sem isso, usa o primeiro modelo flash-lite disponível
+streamlit run app.py
+```
 
 ## Organização do código
 
 | Arquivo | Papel |
 |---|---|
+| `ia_mecanica.py` | Leitura da arte pela IA: preparo da imagem, chamada à API REST do Gemini, validação e cache |
 | `metricas.py` | Todas as regras de cálculo, em funções puras e testáveis (calendário, faixas, projeção, alertas, insights) |
 | `app.py` | Só a interface em Streamlit |
 | `gerar_dados_exemplo.py` | Cria 3 campanhas fictícias com problemas de base colocados de propósito |
 | `test_metricas.py` | Testes de feriados, dias úteis, ritmo, faixas e alertas |
+| `test_ia_mecanica.py` | Testes da leitura por IA com a API simulada (redução da imagem, validação, cache) |
 
 ## Como rodar
 
 ```bash
-pip install pandas openpyxl streamlit
+pip install pandas openpyxl streamlit requests pillow
 python gerar_dados_exemplo.py
 streamlit run app.py          # abre em http://localhost:8501
 pytest
@@ -57,4 +89,4 @@ pytest
 
 ## Ferramentas
 
-Python, pandas, Streamlit, openpyxl e pytest.
+Python, pandas, Streamlit, API do Gemini (REST), Pillow, openpyxl e pytest.

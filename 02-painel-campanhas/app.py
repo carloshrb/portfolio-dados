@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+import ia_mecanica as ia
 import metricas as m
 
 PASTA_DADOS = Path(__file__).parent / "dados_exemplo"
@@ -30,20 +31,25 @@ def carregar_campanhas(pasta: str) -> dict:
     for csv in sorted(Path(pasta).glob("*.csv")):
         mec = json.loads(csv.with_suffix(".json").read_text(encoding="utf-8"))
         df = pd.read_csv(csv, sep=";", dtype={"cod_vendedor": str})
-        campanhas[mec["campanha"]] = {"df": df, "mec": mec, "atualizado": csv.stat().st_mtime}
+        arte = csv.with_suffix(".png")
+        campanhas[mec["campanha"]] = {"df": df, "mec": mec, "atualizado": csv.stat().st_mtime,
+                                      "arte": arte.read_bytes() if arte.exists() else None}
     return campanhas
 
 
 def pacote(nome: str, camp: dict, referencia: date) -> dict:
     """Tudo o que a página precisa de uma campanha, já calculado."""
     mec = camp["mec"]
-    faixas = [m.Faixa(**f) for f in mec["faixas"]]
+    # Faixas confirmadas a partir da leitura da IA têm prioridade sobre as do arquivo
+    confirmada = st.session_state.get(f"regra_ia_{nome}")
+    faixas = [m.Faixa(**f) for f in (confirmada or mec["faixas"])]
     inicio, fim = date.fromisoformat(mec["inicio"]), date.fromisoformat(mec["fim"])
     du_total, du_dec = m.ritmo(inicio, fim, referencia)
     base = m.preparar(camp["df"], faixas)
     return {"nome": nome, "mec": mec, "faixas": faixas, "inicio": inicio, "fim": fim, "du_total": du_total,
             "du_dec": du_dec, "frac": du_dec / du_total if du_total else 1.0, "base": base,
-            "cor": mec.get("cor", "#334155"), "unidade": mec.get("unidade", ""), "atualizado": camp["atualizado"]}
+            "cor": mec.get("cor", "#334155"), "unidade": mec.get("unidade", ""), "atualizado": camp["atualizado"],
+            "arte": camp["arte"], "regra_origem": "ia" if confirmada else "arquivo"}
 
 
 # =============================================================================
@@ -284,6 +290,55 @@ def pagina_todas(pacotes: list[dict]):
 # =============================================================================
 # Página: uma campanha
 # =============================================================================
+def bloco_mecanica(p: dict):
+    """Arte da campanha + leitura das regras pela IA, que vira sugestão para a pessoa confirmar."""
+    if not p["arte"]:
+        st.info("Esta campanha não tem arte da mecânica.")
+        return
+    c_img, c_ia = st.columns([1.1, 1])
+    c_img.image(p["arte"], use_container_width=True)
+    with c_ia:
+        st.markdown("**🤖 Leitura da mecânica pela IA**")
+        st.caption("A IA lê a arte e sugere as faixas de premiação. Uma chamada por arte: depois fica em cache.")
+        chave = f"leitura_{p['nome']}"
+        em_cache = ia.ler_cache().get(ia.chave_cache(p["arte"]))
+        if em_cache and chave not in st.session_state:
+            st.session_state[chave] = {**em_cache, "origem": "cache"}
+        if not ia.ia_disponivel() and chave not in st.session_state:
+            st.info("Para ativar, defina a variável de ambiente GEMINI_API_KEY (a cota gratuita do Gemini basta) "
+                    "e reinicie o painel.")
+            return
+        if st.button("Ler mecânica com IA" if chave not in st.session_state else "Ler de novo (ignora o cache)",
+                     key=f"btn_{chave}", disabled=not ia.ia_disponivel()):
+            try:
+                with st.spinner("Lendo a arte..."):
+                    st.session_state[chave] = ia.ler_mecanica(p["arte"], forcar=chave in st.session_state)
+            except Exception as e:
+                st.error(f"Não foi possível ler a mecânica: {e}")
+        leitura = st.session_state.get(chave)
+        if not leitura:
+            return
+        regras, uso = leitura["regras"], leitura.get("uso") or {}
+        conf_cor = {"alta": ("#e7f6ec", "#17643a"), "media": ("#fff4e5", "#8a4b00")}.get(regras["confianca"],
+                                                                                         ("#fdecee", "#7a1820"))
+        st.markdown(etiqueta(f"Confiança {regras['confianca']}", *conf_cor)
+                    + etiqueta("do cache, sem gastar tokens" if leitura.get("origem") == "cache" else "lida agora"),
+                    unsafe_allow_html=True)
+        st.markdown(f"_{html.escape(regras['resumo'])}_")
+        for f in regras["faixas"]:
+            st.markdown(f"- A partir de **{f['minimo_pct']:.0f}%** da meta: **{fmoeda(f['premio'])}**")
+        if regras["criterios"]:
+            st.caption("Critérios: " + "; ".join(regras["criterios"]))
+        if uso.get("total"):
+            st.caption(f"Tokens: {uso['entrada']} de entrada + {uso['saida']} de saída = {uso['total']} "
+                       f"({uso['modelo']})")
+        pode_usar = regras["base_faixas"] == "percentual_meta" and regras["faixas"]
+        if st.button("✓ Usar estas faixas na campanha", key=f"usar_{chave}", type="primary", disabled=not pode_usar,
+                     help="As faixas lidas passam a valer para prêmios, insights e fechamento."):
+            st.session_state[f"regra_ia_{p['nome']}"] = regras["faixas"]
+            st.rerun()
+
+
 def pagina_campanha(p: dict):
     base = p["base"]
 
@@ -329,14 +384,13 @@ def pagina_campanha(p: dict):
         st.markdown("<div>" + etiqueta(sit, fundo_sit, cor_sit, "Situação da campanha inteira pelo ritmo de dias úteis")
                     + etiqueta(f"Vigência {p['inicio']:%d/%m} a {p['fim']:%d/%m}",
                                dica=f"{p['du_dec']} de {p['du_total']} dias úteis decorridos")
-                    + etiqueta(f"Regra: faixas por % da meta", dica=regra_txt)
+                    + (etiqueta("Regra: lida pela IA ✓ confirmada", "#e7f6ec", "#17643a", regra_txt)
+                       if p["regra_origem"] == "ia" else etiqueta("Regra: digitada no arquivo", dica=regra_txt))
                     + etiqueta(f"Planilha de {datetime.fromtimestamp(p['atualizado']):%d/%m, %H:%M}")
                     + "</div>", unsafe_allow_html=True)
 
-    with st.expander("🖼️ Mecânica da campanha", expanded=False):
-        st.markdown(f"**Unidade:** {p['unidade'] or '—'} · **Período:** {p['inicio']:%d/%m/%Y} a {p['fim']:%d/%m/%Y}")
-        for f in sorted(p["faixas"], key=lambda x: x.minimo_pct):
-            st.markdown(f"- A partir de **{f.minimo_pct:.0f}%** da meta individual: **{fmoeda(f.premio)}**")
+    with st.expander("🖼️ Mecânica, regulamento e leitura da IA", expanded=False):
+        bloco_mecanica(p)
 
     # --- Progresso, insights e alertas
     r = cartao_progresso(p, df, rotulo)

@@ -16,6 +16,7 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+from PIL import Image, ImageDraw, ImageFont
 
 from metricas import ritmo
 
@@ -39,6 +40,40 @@ CAMPANHAS = [
     {"nome": "Laticinios - Industria E", "unidade": "un", "cor": "#F2A900", "meta": (200, 500), "ritmo": 1.25,
      "faixas": [{"minimo_pct": 95, "premio": 120}]},
 ]
+
+
+def fonte(tamanho, negrito=False):
+    nomes = ["DejaVuSans-Bold.ttf" if negrito else "DejaVuSans.ttf", "arialbd.ttf" if negrito else "arial.ttf"]
+    for n in nomes:
+        try:
+            return ImageFont.truetype(n, tamanho)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def desenhar_arte(camp, inicio, fim, destino):
+    """Arte fictícia da mecânica, no estilo das que as indústrias mandam. É o que a IA lê."""
+    cor = camp["cor"]
+    img = Image.new("RGB", (1200, 800), "white")
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, 1200, 170), fill=cor)
+    d.text((60, 40), "CAMPANHA DE INCENTIVO", font=fonte(30), fill="white")
+    d.text((60, 85), camp["nome"].upper(), font=fonte(52, True), fill="white")
+    d.text((60, 210), f"Período: {inicio:%d/%m/%Y} a {fim:%d/%m/%Y}", font=fonte(30), fill="#1e293b")
+    unidade = {"cx": "caixas", "un": "unidades"}[camp["unidade"]]
+    d.text((60, 260), f"Meta individual em {unidade}. Prêmio pago por vendedor.", font=fonte(30), fill="#1e293b")
+    d.text((60, 340), "BATEU, GANHOU!", font=fonte(40, True), fill=cor)
+    y = 410
+    for f in camp["faixas"]:
+        d.rounded_rectangle((60, y, 1140, y + 90), radius=18, outline=cor, width=4)
+        d.text((95, y + 22), f"Atingiu {f['minimo_pct']}% da meta", font=fonte(36, True), fill="#1e293b")
+        valor = f"R$ {f['premio']:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        d.text((800, y + 22), valor, font=fonte(36, True), fill=cor)
+        y += 115
+    d.text((60, 760), "Vale o maior prêmio alcançado. Campanha fictícia, criada para demonstração.",
+           font=fonte(20), fill="#64748b")
+    img.save(destino)
 
 
 def montar_equipe(rng):
@@ -82,6 +117,7 @@ def main():
         pd.DataFrame(linhas).to_csv(PASTA / f"{nome_arquivo}.csv", index=False, sep=";")
         mecanica = {"campanha": camp["nome"], "inicio": inicio.isoformat(), "fim": fim.isoformat(),
                     "unidade": camp["unidade"], "cor": camp["cor"], "faixas": camp["faixas"]}
+        desenhar_arte(camp, inicio, fim, PASTA / f"{nome_arquivo}.png")
         (PASTA / f"{nome_arquivo}.json").write_text(json.dumps(mecanica, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"{len(CAMPANHAS)} campanhas geradas em {PASTA} ({du_dec} de {du_total} dias úteis decorridos)")

@@ -7,3 +7,4 @@ __pycache__/
 .env
 04-compressor-pdf/exemplo/
 *_comprimido.pdf
+.cache_ia/
