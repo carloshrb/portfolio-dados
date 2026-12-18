@@ -28,12 +28,16 @@ SOBRENOMES = ["ALMEIDA", "BARBOSA", "CARDOSO", "DIAS", "FERREIRA", "GOMES", "LIM
               "OLIVEIRA", "PEREIRA", "RIBEIRO", "SANTOS", "SOUZA", "TEIXEIRA", "VIEIRA"]
 
 CAMPANHAS = [
-    {"nome": "Biscoitos - Industria A", "unidade": "cx", "meta": (40, 160),
+    {"nome": "Biscoitos - Industria A", "unidade": "cx", "cor": "#C8102E", "meta": (40, 160),
      "faixas": [{"minimo_pct": 80, "premio": 100}, {"minimo_pct": 100, "premio": 250}, {"minimo_pct": 120, "premio": 400}]},
-    {"nome": "Bebidas - Industria B", "unidade": "un", "meta": (300, 900),
+    {"nome": "Bebidas - Industria B", "unidade": "un", "cor": "#0057B8", "meta": (300, 900),
      "faixas": [{"minimo_pct": 90, "premio": 150}, {"minimo_pct": 110, "premio": 300}]},
-    {"nome": "Higiene - Industria C", "unidade": "cx", "meta": (20, 80),
+    {"nome": "Higiene - Industria C", "unidade": "cx", "cor": "#00843D", "meta": (20, 80),
      "faixas": [{"minimo_pct": 100, "premio": 200}]},
+    {"nome": "Cafe - Industria D", "unidade": "cx", "cor": "#6F4E37", "meta": (30, 90), "ritmo": 0.7,
+     "faixas": [{"minimo_pct": 100, "premio": 180}, {"minimo_pct": 115, "premio": 300}]},
+    {"nome": "Laticinios - Industria E", "unidade": "un", "cor": "#F2A900", "meta": (200, 500), "ritmo": 1.25,
+     "faixas": [{"minimo_pct": 95, "premio": 120}]},
 ]
 
 
@@ -62,7 +66,7 @@ def main():
         linhas = []
         for pessoa in equipe:
             meta = rng.randint(*camp["meta"])
-            desempenho = rng.gauss(1.0, 0.25)  # >1 vende acima do ritmo necessário
+            desempenho = rng.gauss(camp.get("ritmo", 1.0), 0.25)  # >1 vende acima do ritmo necessário
             realizado = max(0, round(meta * fracao * desempenho))
             linhas.append({**pessoa, "meta": meta, "realizado": realizado})
 
@@ -77,7 +81,7 @@ def main():
         nome_arquivo = camp["nome"].lower().replace(" - ", "_").replace(" ", "_")
         pd.DataFrame(linhas).to_csv(PASTA / f"{nome_arquivo}.csv", index=False, sep=";")
         mecanica = {"campanha": camp["nome"], "inicio": inicio.isoformat(), "fim": fim.isoformat(),
-                    "unidade": camp["unidade"], "faixas": camp["faixas"]}
+                    "unidade": camp["unidade"], "cor": camp["cor"], "faixas": camp["faixas"]}
         (PASTA / f"{nome_arquivo}.json").write_text(json.dumps(mecanica, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"{len(CAMPANHAS)} campanhas geradas em {PASTA} ({du_dec} de {du_total} dias úteis decorridos)")

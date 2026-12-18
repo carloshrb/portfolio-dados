@@ -190,6 +190,28 @@ def insights(df: pd.DataFrame, r: dict, faixas: list[Faixa], du_total: int, du_d
     return linhas
 
 
+def situacao(pct: float, frac_decorrida: float) -> tuple[str, str, str]:
+    """
+    Classifica a campanha pelo ritmo: (rótulo, cor, fundo).
+    Projeção = % atingido ÷ % dos dias úteis decorridos.
+    """
+    if pct >= 100:
+        return "✅ Batida", "#15803d", "rgba(22,163,74,.12)"
+    proj = pct / frac_decorrida if 0 < frac_decorrida < 1 else pct
+    if proj >= 100:
+        return "🟢 No ritmo", "#15803d", "rgba(22,163,74,.12)"
+    if proj >= 85:
+        return "🟡 Atenção", "#b45309", "rgba(217,119,6,.14)"
+    return "🔴 Fora do ritmo", "#b91c1c", "rgba(220,38,38,.12)"
+
+
+def contraste_texto(hex_cor: str) -> str:
+    """Branco ou quase preto, conforme a luminância da cor de fundo."""
+    h = hex_cor.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return "#1e293b" if (0.299 * r + 0.587 * g + 0.114 * b) > 160 else "#ffffff"
+
+
 def fechamento(df: pd.DataFrame, campanha: str) -> pd.DataFrame:
     """Tabela para o financeiro: só quem tem prêmio a receber."""
     f = df[(df["premio"] > 0) & (~df["vago"])].copy()

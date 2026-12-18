@@ -1,0 +1,17 @@
+{
+  "campanha": "Cafe - Industria D",
+  "inicio": "2026-12-01",
+  "fim": "2026-12-31",
+  "unidade": "cx",
+  "cor": "#6F4E37",
+  "faixas": [
+    {
+      "minimo_pct": 100,
+      "premio": 180
+    },
+    {
+      "minimo_pct": 115,
+      "premio": 300
+    }
+  ]
+}

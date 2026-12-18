@@ -3,6 +3,7 @@
   "inicio": "2026-12-01",
   "fim": "2026-12-31",
   "unidade": "un",
+  "cor": "#0057B8",
   "faixas": [
     {
       "minimo_pct": 90,

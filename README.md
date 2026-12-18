@@ -9,7 +9,7 @@ Projetos em Python que recriam problemas reais que resolvi no trabalho, em uma d
 | [03 · Rastreio de displays](03-rastreio-pendencias/) | Encontrar displays faturados que ainda não têm foto de instalação | De-para automático entre nomes de produto, siglas, cruzamento por cliente |
 | [04 · Compressor de PDF](04-compressor-pdf/) | Fazer arquivos grandes caberem no limite de anexo do e-mail (20 MB), sem pagar ferramenta | Busca binária, PyMuPDF, processamento de imagens |
 
-![Painel de campanhas](02-painel-campanhas/imagens/painel.png)
+![Painel de campanhas](02-painel-campanhas/imagens/todas.png)
 
 ## Como rodar
 

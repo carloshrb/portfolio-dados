@@ -3,6 +3,7 @@
   "inicio": "2026-12-01",
   "fim": "2026-12-31",
   "unidade": "cx",
+  "cor": "#C8102E",
   "faixas": [
     {
       "minimo_pct": 80,
