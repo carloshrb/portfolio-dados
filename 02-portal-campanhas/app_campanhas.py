@@ -46,6 +46,12 @@ CAMINHO_PASTA = os.environ.get("PORTAL_PASTA_CAMPANHAS",
 CAMINHO_BANCO = os.environ.get("PORTAL_BANCO_VENDEDORES",
                                os.path.join(_PASTA_APP, "dados_exemplo", "Arquivos Base", "Banco Vendedores.xlsx"))
 
+# Demonstração online (ex.: Streamlit Community Cloud): se as planilhas de exemplo ainda não existem,
+# gera na primeira execução. Fora da demonstração, com pastas próprias, nada é gerado.
+if "PORTAL_PASTA_CAMPANHAS" not in os.environ and not os.path.exists(CAMINHO_BANCO):
+    import gerar_dados_exemplo
+    gerar_dados_exemplo.main()
+
 # ==============================================================================
 # CONFIGURAÇÃO DE TOKENS DE IA (OPCIONAL — PREENCHA APENAS SE QUISER USAR LLM)
 # - Se todas as chaves ficarem vazias (""), o sistema usa os insights padronizados.
