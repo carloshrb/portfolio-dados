@@ -1,0 +1,16 @@
+{
+  "campanha": "Bebidas - Industria B",
+  "inicio": "2026-12-01",
+  "fim": "2026-12-31",
+  "unidade": "un",
+  "faixas": [
+    {
+      "minimo_pct": 90,
+      "premio": 150
+    },
+    {
+      "minimo_pct": 110,
+      "premio": 300
+    }
+  ]
+}

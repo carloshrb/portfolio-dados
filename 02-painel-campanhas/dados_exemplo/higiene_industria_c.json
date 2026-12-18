@@ -1,0 +1,12 @@
+{
+  "campanha": "Higiene - Industria C",
+  "inicio": "2026-12-01",
+  "fim": "2026-12-31",
+  "unidade": "cx",
+  "faixas": [
+    {
+      "minimo_pct": 100,
+      "premio": 200
+    }
+  ]
+}
