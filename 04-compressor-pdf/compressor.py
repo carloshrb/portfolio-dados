@@ -1,7 +1,7 @@
 """
 Compressor de PDF até um tamanho-alvo.
 
-Muitos sistemas e portais só aceitam anexos até um limite (ex.: 5 MB). Reduzir a qualidade "no chute"
+E-mails e sistemas só aceitam anexos até um limite (ex.: 20 MB no e-mail). Reduzir a qualidade "no chute"
 ou estraga o arquivo, ou não chega no tamanho. Este script procura a MAIOR qualidade que ainda cabe no
 limite, em etapas que vão da mais leve para a mais agressiva:
 

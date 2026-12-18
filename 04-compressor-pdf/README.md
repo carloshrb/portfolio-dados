@@ -1,8 +1,8 @@
 # Compressor de PDF até um tamanho-alvo
 
-Reduz um PDF até caber em um limite de tamanho (por exemplo, o máximo aceito por um portal), procurando a **maior qualidade possível** dentro desse limite em vez de comprimir no chute.
+Reduz um PDF até caber em um limite de tamanho (por exemplo, os 20 MB de anexo do e-mail), procurando a **maior qualidade possível** dentro desse limite em vez de comprimir no chute.
 
-> Versão recriada e simplificada de uma ferramenta que fiz no trabalho para enviar documentos a portais com limite de anexo.
+> Versão recriada e simplificada de uma ferramenta que fiz no trabalho. O e-mail só aceita anexos de até 20 MB, e eu queria um jeito de contornar isso sempre, sem pagar por nenhum programa.
 
 ## Como funciona
 

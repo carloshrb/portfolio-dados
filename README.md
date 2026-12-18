@@ -7,7 +7,7 @@ Projetos em Python que recriam problemas reais que resolvi no trabalho, em uma d
 | [01 · Conciliação de cadastros](01-conciliacao-cadastros/) | Manter o cadastro de vendedores igual entre o sistema interno e o portal de um parceiro | Cruzamento de bases, limpeza de texto, similaridade de nomes |
 | [02 · Painel de campanhas](02-painel-campanhas/) | Acompanhar metas, ritmo e premiação de campanhas de vendas | Streamlit, projeção por dias úteis, alertas de qualidade de dados |
 | [03 · Rastreio de displays](03-rastreio-pendencias/) | Encontrar displays faturados que ainda não têm foto de instalação | De-para automático entre nomes de produto, siglas, cruzamento por cliente |
-| [04 · Compressor de PDF](04-compressor-pdf/) | Fazer documentos caberem no limite de anexo de portais | Busca binária, PyMuPDF, processamento de imagens |
+| [04 · Compressor de PDF](04-compressor-pdf/) | Fazer arquivos grandes caberem no limite de anexo do e-mail (20 MB), sem pagar ferramenta | Busca binária, PyMuPDF, processamento de imagens |
 
 ![Painel de campanhas](02-painel-campanhas/imagens/painel.png)
 
